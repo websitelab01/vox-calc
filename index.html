@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoxCalc // Voice-Activated Math</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="logo">VoxCalc<span class="dot">.</span></div>
+        <div class="header-controls">
+            <button id="tts-toggle" class="btn-icon tooltip" data-tooltip="Toggle Speech Output">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-speaker"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+            </button>
+            <button id="help-trigger" class="btn-icon tooltip" data-tooltip="Voice Commands Help">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </button>
+            <button id="history-toggle" class="btn-icon tooltip" data-tooltip="Toggle History">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"></path><circle cx="12" cy="12" r="9"></circle></svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="app-container">
+        <section class="calculator-panel">
+            <div class="display-container">
+                <div id="speech-transcript" class="transcript-line">Click mic or speak...</div>
+                <div id="math-expression" class="expression-line">0</div>
+                <div id="math-result" class="result-line">= 0</div>
+            </div>
+
+            <div class="voice-action-container">
+                <button id="mic-btn" class="mic-button">
+                    <div class="pulse-ring"></div>
+                    <div class="pulse-ring delay"></div>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon-mic"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v1a7 7 0 0 1-14 0v-1"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+                </button>
+                <span id="listening-status" class="status-text">Microphone Idle</span>
+            </div>
+
+            <div class="keypad">
+                <button class="key action-key" data-action="clear">C</button>
+                <button class="key action-key" data-action="delete">⌫</button>
+                <button class="key operator-key" data-val="sqrt(">&radic;</button>
+                <button class="key operator-key" data-val="/">&divide;</button>
+
+                <button class="key num-key" data-val="7">7</button>
+                <button class="key num-key" data-val="8">8</button>
+                <button class="key num-key" data-val="9">9</button>
+                <button class="key operator-key" data-val="*">&times;</button>
+
+                <button class="key num-key" data-val="4">4</button>
+                <button class="key num-key" data-val="5">5</button>
+                <button class="key num-key" data-val="6">6</button>
+                <button class="key operator-key" data-val="-">&minus;</button>
+
+                <button class="key num-key" data-val="1">1</button>
+                <button class="key num-key" data-val="2">2</button>
+                <button class="key num-key" data-val="3">3</button>
+                <button class="key operator-key" data-val="+">+</button>
+
+                <button class="key num-key core-zero" data-val="0">0</button>
+                <button class="key num-key" data-val=".">.</button>
+                <button class="key equals-key" id="equals-btn">=</button>
+            </div>
+        </section>
+
+        <aside id="history-sidebar" class="history-sidebar">
+            <div class="sidebar-header">
+                <h3>Calculation History</h3>
+                <button id="clear-history-btn" class="btn-text">Clear All</button>
+            </div>
+            <div id="history-list" class="history-list">
+                <p class="empty-state">No historical calculations yet.</p>
+            </div>
+        </aside>
+    </main>
+
+    <div id="help-modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Voice Command Guide</h2>
+                <button id="close-modal" class="btn-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Click the microphone button and state your calculation clearly. Try using statements like:</p>
+                <table class="help-table">
+                    <thead>
+                        <tr>
+                            <th>Operation Types</th>
+                            <th>Examples</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Basic Arithmetic</strong></td>
+                            <td>"Ten plus twenty-five", "6 times 8", "100 divided by 4"</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Advanced math</strong></td>
+                            <td>"Square root of 144", "Five squared", "10 percent of 200"</td>
+                        </tr>
+                        <tr>
+                            <td><strong>App Control</strong></td>
+                            <td>"Clear display", "Reset", "Delete last"</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="parser.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
